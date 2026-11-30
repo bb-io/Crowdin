@@ -2,6 +2,7 @@
 using Apps.Crowdin.Models.Entities;
 using Apps.Crowdin.Api.RestSharp;
 using Apps.Crowdin.Constants;
+using Apps.Crowdin.Models.Dtos;
 using Apps.Crowdin.Models.Request.Comments;
 using Apps.Crowdin.Models.Request.Project;
 using Apps.Crowdin.Models.Response;
@@ -99,7 +100,7 @@ public class CommentActions(InvocationContext invocationContext) : AppInvocable(
             .AddJsonBody(requestBody);
 
         var response = await ExceptionWrapper.ExecuteWithErrorHandling(() =>
-            RestClient.ExecuteWithErrorHandling<DataResponse<StringComment>>(request));
+            RestClient.ExecuteWithErrorHandling<DataResponse<StringCommentDto>>(request));
         return new(response.Data);
     }
 
