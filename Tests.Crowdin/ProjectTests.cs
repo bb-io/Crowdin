@@ -171,9 +171,10 @@ namespace Tests.Crowdin
             var actions = new ProjectActions(InvocationContext, FileManager);
             var projectInput = new ProjectRequest { ProjectId = "906975" };
             var reportInput = new ProjectReportRequest { ReportId = "58e4a1e6-c68b-4653-8cca-81f4de1e0337" };
+            var exportInput = new ExportProjectAnalysisRequest { };
 
             // Act
-            var result = await actions.ExportProjectAnalysis(projectInput, reportInput);
+            var result = await actions.ExportProjectAnalysis(projectInput, reportInput, exportInput);
 
             // Assert
             Assert.IsNotNull(result);

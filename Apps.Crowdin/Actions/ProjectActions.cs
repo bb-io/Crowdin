@@ -932,7 +932,8 @@ public class ProjectActions(InvocationContext invocationContext, IFileManagement
                       "The output of this action can be used by another app that supports importing analysis data")]
     public async Task<ExportProjectAnalysisResponse> ExportProjectAnalysis(
         [ActionParameter] ProjectRequest projectInput,
-        [ActionParameter] ProjectReportRequest reportInput)
+        [ActionParameter] ProjectReportRequest reportInput,
+        [ActionParameter] ExportProjectAnalysisRequest exportRequest)
     {
         string downloadEndpoint = $"/projects/{projectInput.ProjectId}/reports/{reportInput.ReportId}/download";
         var downloadRequest = new CrowdinRestRequest(downloadEndpoint, Method.Get, Creds);
@@ -943,9 +944,9 @@ public class ProjectActions(InvocationContext invocationContext, IFileManagement
 
         var downloadReportClient = new RestClient();
         var downloadReportRequest = new RestRequest(downloadResponse.Data.Url);
-        var downloadReportResponse = await ExceptionWrapper.ExecuteWithErrorHandling(
-            () => downloadReportClient.DownloadDataAsync(downloadReportRequest)
-        );
+        var downloadReportResponse = await ExceptionWrapper.ExecuteWithErrorHandling(() =>
+            downloadReportClient.DownloadDataAsync(downloadReportRequest));
+        
         if (downloadReportResponse is null)
             throw new PluginApplicationException("Crowdin analysis file is empty");
         
@@ -960,11 +961,10 @@ public class ProjectActions(InvocationContext invocationContext, IFileManagement
         {
             throw new PluginMisconfigurationException(
                 "The provided Crowdin report is not in JSON format. " +
-                "Please ensure the report was generated with the 'json' format."
-            );
+                "Please ensure the report was generated with the 'json' format.");
         }
 
-        List<Analysis> parsedAnalyses = AnalysisHelper.GenerateAnalysis(root);
+        List<Analysis> parsedAnalyses = AnalysisHelper.GenerateAnalysis(root, exportRequest.ExcludedFields);
         string outputJsonString = JsonConvert.SerializeObject(parsedAnalyses, Formatting.Indented);
         using var outStream = new MemoryStream(Encoding.UTF8.GetBytes(outputJsonString));
         
