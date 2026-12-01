@@ -52,7 +52,7 @@ public static class AnalysisHelper
 
         foreach (var path in paths)
         {
-            foreach (var token in copy.SelectToken(path)?.ToList() ?? [])
+            foreach (var token in copy.SelectTokens(path).ToList())
                 (token.Parent as JProperty ?? token).Remove();
         }
 
