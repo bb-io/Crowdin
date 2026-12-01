@@ -18,7 +18,7 @@ public static class AnalysisHelper
         { "matches.default.noMatch", AnalysisType.NoMatch },
     };
 
-    public static List<Analysis> GenerateAnalysis(JObject root)
+    public static List<Analysis> GenerateAnalysis(JObject root, List<string>? excludeRawFields)
     {
         var analyses = new List<Analysis>();
 
@@ -34,7 +34,7 @@ public static class AnalysisHelper
             var analysis = Analysis.Map(
                 normalizedLocale: targetLang,  
                 originalLocale: targetLang,    
-                rawData: languageData,
+                rawData: StripFields(languageData, excludeRawFields),
                 jPathMappingRules: CrowdinMappingRules
             );
 
@@ -42,5 +42,20 @@ public static class AnalysisHelper
         }
 
         return analyses;
+    }
+    
+    private static JObject StripFields(JObject source, IEnumerable<string>? paths)
+    {
+        var copy = (JObject)source.DeepClone();
+        if (paths is null)
+            return copy;
+
+        foreach (var path in paths)
+        {
+            foreach (var token in copy.SelectTokens(path).ToList())
+                (token.Parent as JProperty ?? token).Remove();
+        }
+
+        return copy;
     }
 }
